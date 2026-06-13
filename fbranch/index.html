@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOCUS SpeGift (雲端測試版)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Area -->
+    <div class="background-layer" id="backgroundLayer"></div>
+
+    <!-- Whiteboard Full-Page Canvas Wrapper (between background and widgets) -->
+    <div id="whiteboardCanvasWrap" class="wb-canvas-wrap wb-fullpage-wrap wb-theme-classroom">
+        <canvas id="whiteboardCanvas" class="wb-fullpage-canvas"></canvas>
+    </div>
+
+    <!-- Top Toolbar -->
+    <header class="toolbar" id="toolbar">
+        <div class="toolbar-left">
+            <span class="toolbar-brand">FOCUS SpeGift</span>
+            <div class="date-time" id="dateTime"></div>
+        </div>
+        <div class="toolbar-center">
+            <button class="tb-btn" data-widget="timer" title="計時器">⏱</button>
+            <button class="tb-btn" data-widget="countdown" title="倒數計時器">⏳</button>
+            <button class="tb-btn" data-widget="stopwatch" title="碼錶">⏲</button>
+            <button class="tb-btn" data-widget="clock" title="時鐘">🕐</button>
+            <button class="tb-btn" data-widget="textbox" title="文字框">📝</button>
+            <button class="tb-btn" data-widget="imagebox" title="圖片">🖼</button>
+            <button class="tb-btn" id="btnToggleWhiteboard" title="白板模式">🎨</button>
+            <button class="tb-btn" data-widget="picker" title="隨機抽選">🎯</button>
+            <button class="tb-btn" data-widget="traffic" title="交通燈">🚦</button>
+            <button class="tb-btn" data-widget="symbols" title="工作模式">📋</button>
+            <button class="tb-btn" data-widget="qrcode" title="QR Code">🔗</button>
+            <button class="tb-btn" data-widget="noise" title="噪音偵測">🔊</button>
+            <button class="tb-btn" data-widget="dice" title="骰子">🎲</button>
+        </div>
+        <div class="toolbar-right">
+            <button class="tb-btn-icon" id="btnCloud" title="雲端同步">☁️</button>
+            <button class="tb-btn-icon" id="btnBackground" title="背景設定">🎨</button>
+            <button class="tb-btn-icon" id="btnSaveLayout" title="儲存 Layout">💾</button>
+            <button class="tb-btn-icon" id="btnLoadLayout" title="載入 Layout">📂</button>
+            <button class="tb-btn-icon" id="btnClearAll" title="清除所有 Widget">🗑</button>
+            <button class="tb-btn-icon" id="btnFullscreen" title="全螢幕">⛶</button>
+        </div>
+    </header>
+
+    <!-- Widget Canvas -->
+    <div class="widget-canvas" id="widgetCanvas"></div>
+
+    <!-- Whiteboard Bottom Toolbar -->
+    <div class="wb-bottom-bar" id="whiteboardBar"></div>
+
+    <!-- Background Modal -->
+    <div class="modal-overlay" id="modalBackground">
+        <div class="modal">
+            <div class="modal-header">
+                <span>背景設定</span>
+                <button class="modal-close" data-modal="modalBackground">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4>純色背景</h4>
+                <div class="color-palette" id="bgColorPalette">
+                    <div class="color-swatch" style="background:#1a1a2e" data-bg="#1a1a2e"></div>
+                    <div class="color-swatch" style="background:#2c3e50" data-bg="#2c3e50"></div>
+                    <div class="color-swatch" style="background:#27ae60" data-bg="#27ae60"></div>
+                    <div class="color-swatch" style="background:#2980b9" data-bg="#2980b9"></div>
+                    <div class="color-swatch" style="background:#8e44ad" data-bg="#8e44ad"></div>
+                    <div class="color-swatch" style="background:#f39c12" data-bg="#f39c12"></div>
+                    <div class="color-swatch" style="background:#d35400" data-bg="#d35400"></div>
+                    <div class="color-swatch" style="background:#1abc9c" data-bg="#1abc9c"></div>
+                    <div class="color-swatch" style="background:#ecf0f1" data-bg="#ecf0f1"></div>
+                    <div class="color-swatch" style="background:#ffffff" data-bg="#ffffff"></div>
+                    <div class="color-swatch" style="background:#000000" data-bg="#000000"></div>
+                    <input type="color" id="bgCustomColor" value="#1a1a2e" class="color-swatch-input">
+                </div>
+                <h4>圖片背景</h4>
+                <div class="image-bg-presets" id="imgBgPresets">
+                    <div class="img-swatch" style="background:linear-gradient(135deg,#667eea,#764ba2)" data-img="grad1"></div>
+                    <div class="img-swatch" style="background:linear-gradient(135deg,#f093fb,#f5576c)" data-img="grad2"></div>
+                    <div class="img-swatch" style="background:linear-gradient(135deg,#4facfe,#00f2fe)" data-img="grad3"></div>
+                    <div class="img-swatch" style="background:linear-gradient(135deg,#43e97b,#38f9d7)" data-img="grad4"></div>
+                    <div class="img-swatch" style="background:linear-gradient(135deg,#fa709a,#fee140)" data-img="grad5"></div>
+                    <div class="img-swatch" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb)" data-img="grad6"></div>
+                </div>
+                <label class="file-upload-btn">
+                    📁 上傳圖片
+                    <input type="file" id="bgImageUpload" accept="image/*" hidden>
+                </label>
+                <h4>背景亮度</h4>
+                <input type="range" id="bgBrightness" min="20" max="100" value="100" class="slider-full">
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Layout Modal -->
+    <div class="modal-overlay" id="modalSaveLayout">
+        <div class="modal">
+            <div class="modal-header">
+                <span>儲存 Layout</span>
+                <button class="modal-close" data-modal="modalSaveLayout">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="saveLayoutName" placeholder="Layout 名稱..." class="input-full">
+                <button class="btn-primary" id="btnConfirmSave">儲存到本地</button>
+                <button class="btn-primary" id="btnCloudSave" style="margin-top:6px;background:var(--blue)">☁️ 儲存到雲端</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Layout Modal -->
+    <div class="modal-overlay" id="modalLoadLayout">
+        <div class="modal">
+            <div class="modal-header">
+                <span>載入 Layout</span>
+                <button class="modal-close" data-modal="modalLoadLayout">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="layout-tabs">
+                    <button class="layout-tab active" data-tab="local">💻 本地</button>
+                    <button class="layout-tab" data-tab="cloud">☁️ 雲端</button>
+                </div>
+                <div class="layout-list" id="layoutList"></div>
+                <div class="modal-actions">
+                    <button class="btn-primary btn-danger" id="btnDeleteAllLayouts">刪除全部本地 Layout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cloud Login Modal -->
+    <div class="modal-overlay" id="modalCloud">
+        <div class="modal">
+            <div class="modal-header">
+                <span>☁️ 雲端同步</span>
+                <button class="modal-close" data-modal="modalCloud">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="cloudNotLoggedIn">
+                    <h4>登入雲端帳號</h4>
+                    <input type="email" id="cloudEmail" placeholder="Email" class="input-full">
+                    <input type="password" id="cloudPassword" placeholder="密碼" class="input-full">
+                    <div class="cloud-btn-row">
+                        <button class="btn-primary" id="btnCloudLogin">登入</button>
+                        <button class="btn-primary" id="btnCloudRegister" style="background:var(--blue)">註冊新帳號</button>
+                    </div>
+                    <p class="cloud-error" id="cloudError" style="color:var(--red);margin-top:6px;font-size:0.8rem"></p>
+                </div>
+                <div id="cloudLoggedIn" style="display:none">
+                    <p>已登入：<strong id="cloudUserEmail"></strong></p>
+                    <div class="cloud-btn-row">
+                        <button class="btn-primary" id="btnCloudSyncNow" style="background:var(--green)">📤 同步目前狀態到雲端</button>
+                        <button class="btn-primary" id="btnCloudLoadState" style="background:var(--blue)">📥 從雲端載入狀態</button>
+                    </div>
+                    <button class="btn-primary btn-danger" id="btnCloudLogout" style="margin-top:8px">登出</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Name List Manager Modal -->
+    <div class="modal-overlay" id="modalNameManager">
+        <div class="modal">
+            <div class="modal-header">
+                <span>名單管理</span>
+                <button class="modal-close" data-modal="modalNameManager">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="name-manager" id="nameManager">
+                    <div class="name-list-selector">
+                        <select id="savedNameListSelect">
+                            <option value="">-- 選擇名單 --</option>
+                        </select>
+                    </div>
+                    <textarea id="nameManagerTextarea" rows="8" placeholder="每行一個名字..."></textarea>
+                    <div class="name-manager-buttons">
+                        <button class="btn-primary" id="btnSaveNameList">儲存名單</button>
+                        <button class="btn-primary" id="btnDeleteNameList">刪除名單</button>
+                        <button class="btn-primary" id="btnExportNameList">匯出 JSON</button>
+                        <label class="btn-primary file-upload-btn">
+                            匯入 JSON
+                            <input type="file" id="importNameFile" accept=".json" hidden>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (compat mode) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <!-- Other libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
